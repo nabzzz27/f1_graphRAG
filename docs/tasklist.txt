@@ -1,0 +1,67 @@
+☐ Task 1.1: Create Neo4j AuraDB Instance
+Go to Neo4j Aura and sign up. (dotenv)
+Create a new Free database instance.
+Deliverable: Securely save your database URI, username, and password. You will find these in your instance's "Connect" tab.
+
+☐ Task 1.2: Get OpenAI API Key
+Go to the OpenAI Platform and create an account.
+Navigate to the "API Keys" section and generate a new secret key.
+Deliverable: Securely save your OpenAI API key.
+
+☐ Task 1.3: Set Up Local Project
+Create a new folder for your project (e.g., f1_graphrag).
+Open the folder in VSCode.
+Create a Python virtual environment: python -m venv venv
+Activate it: source venv/bin/activate (macOS/Linux) or .\venv\Scripts\activate (Windows).
+Install initial libraries: pip install pandas neo4j openai langchain langchain_openai streamlit python-dotenv
+Create a file named .env and add your credentials to it like this:
+
+☐ Task 2.1: Download & Prepare Data
+Download the dataset from the Kaggle link.
+Create a data subfolder in your project and place these CSVs inside: drivers.csv, constructors.csv, races.csv, circuits.csv, and results.csv.
+Deliverable: The data folder is populated.
+
+☐ Task 2.2: Create the Ingestion Script
+Create a new file: ingest_data.py.
+Add code to load your environment variables from the .env file.
+Use the neo4j driver to write a function that successfully connects to your AuraDB instance. Test it to ensure the connection works.
+Deliverable: A script that can connect to your database without errors.
+
+☐ Task 2.3: Write Node Creation Logic
+Using Pandas, read drivers.csv, constructors.csv, races.csv, and circuits.csv.
+For each file, loop through the rows and execute a Cypher MERGE query to create the corresponding nodes (Driver, Constructor, Race, Circuit). MERGE is crucial to prevent creating duplicates if you run the script multiple times.
+Deliverable: Your Neo4j database is populated with nodes. You can verify this by opening the Neo4j Workspace and running MATCH (n) RETURN n LIMIT 25.
+
+☐ Task 2.4: Write Relationship Creation Logic
+This is the most critical step. Read results.csv.
+Iterate through each row in results.csv. For each row, you will create the COMPETED_IN relationship.
+The Cypher query will look something like this (this is conceptual):
+
+☐ Task 3.1: Create the Backend Module
+Create a new file: agent_core.py.
+Set up the connection to Neo4j and initialize the OpenAI LLM using LangChain.
+Deliverable: A script that has a graph object and an LLM object ready to be used.
+
+☐ Task 3.2: Implement the Graph Query Chain
+Use LangChain's GraphCypherQAChain. This chain is specifically designed for this purpose.
+It takes the graph object and the LLM as input.
+Deliverable: An instantiated chain object.
+
+☐ Task 3.3: Engineer the Prompt and Test
+The chain's effectiveness depends heavily on its prompt. You will need to provide the graph schema within the prompt text.
+Use the System Persona we created earlier as the basis for your prompt.
+Create a test block in your script (if __name__ == "__main__":) to invoke the chain with your MVP query: "Compare Ayrton Senna's 1984 season at Toleman with Max Verstappen's 2015 season at Toro Rosso."
+Print the generated Cypher, the result, and the final answer to the console. Debug and refine the prompt until it reliably produces the correct answer.
+Deliverable: A function run_query(question) that returns a dictionary containing the text answer.
+
+☐ Task 4.1: Create the Streamlit App
+Create a new file: app.py.
+Import Streamlit and your run_query function from agent_core.py.
+Add a title and a text input box for the user's question.
+Deliverable: A basic web app that you can launch with streamlit run app.py.
+
+☐ Task 4.2: Connect UI to Backend
+Add a button to submit the query.
+On button click, call your run_query function with the user's input.
+Display the returned answer using st.markdown. Use st.spinner to show a loading state while the agent is working.
+Deliverable: A fully interactive chat application that answers the MVP query correctly.
