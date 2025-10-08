@@ -1,0 +1,4 @@
+# broad ignores for .env files
+.env
+.env.*
+!.env.example
